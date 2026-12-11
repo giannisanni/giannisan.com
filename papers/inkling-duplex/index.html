@@ -205,7 +205,7 @@
 
   <div class="meta-row mono">
     <span>Gianni Sanrochman</span>
-    <span>12 pages, 3 figures, 8-track ablation</span>
+    <span>13 pages, 4 tables, 3 figures</span>
     <span>3x 16 GB consumer GPUs</span>
   </div>
 
@@ -216,7 +216,7 @@
 
   <div class="actions">
     <a id="readPdfBtn" class="btn btn-primary" href="../inkling-duplex.pdf">Read Paper (PDF)</a>
-    <a id="dlPdfBtn" class="btn" href="../inkling-duplex.pdf" download="inkling-duplex.pdf">Download PDF (405 KB)</a>
+    <a id="dlPdfBtn" class="btn" href="../inkling-duplex.pdf" download="inkling-duplex.pdf">Download PDF (413 KB)</a>
     <a class="btn" href="../../#papers">All Papers</a>
   </div>
 
@@ -242,7 +242,7 @@
   <section>
     <h2>Abstract &amp; Origin</h2>
     <p>This project started as a test of the <strong>Plato's Key / Platonic Representation</strong> idea: if separately trained neural networks converge toward aligned mid-layer geometry, could a frozen LLM's residual stream act as a universal sensory socket? Pure linear rotations (Ridge into L5 and Procrustes into CSM-1B) failed decisively (8.3% QA and 92.1% WER), but our probes showed the mid-layer socket itself was viable. Keeping the exact same frozen mid-layer geometry on NVFP4 <code>Inkling-2-Mini-Unbound-v3.1</code> while replacing linear maps with compact learned sensory transducers (44.9M in, 157.7M out) turned that intuition into a working full-duplex speech system with zero backbone weight updates and zero text crossing either boundary.</p>
-    <p>A causal local-window transducer streams Whisper and WavLM features at 6.25 Hz directly into pre-loop <strong>L0 + L5</strong> states, lifting held-out zero-text spoken QA from 8.3% to <strong>70.0%</strong> (1.7% shuffled control) while preserving 100% pitch, 94% room reverb, 90% burst count, and emergent laughter cues. On the output side, an eight-track ablation reading only frozen post-loop <strong>L0 + L18 + L23</strong> states cuts unseen 30-reply OOD WER from 92.1% down to <strong>9.4%</strong> (19/30 exact verbatim, roughly 5.5% after digit normalization) via a 157.7M timbre-locked 64 ms Log-Mel patch AR+Flow talker and frozen Vocos-24kHz.</p>
+    <p>A causal local-window transducer streams Whisper and WavLM features at 6.25 Hz directly into pre-loop <strong>L0 + L5</strong> states, lifting held-out zero-text spoken QA from 8.3% to <strong>70.0%</strong> (1.7% shuffled control) while preserving 100% pitch, 94% room reverb, 90% burst count, and emergent laughter cues. On the output side, an eight-track ablation reading only frozen post-loop <strong>L0 + L18 + L23</strong> states cuts unseen 30-reply OOD WER from 92.1% down to <strong>9.4%</strong> (19/30 exact verbatim; <strong>4.1%</strong> mean / 3.9% corpus after digit normalization) via a 157.7M timbre-locked 64 ms Log-Mel patch AR+Flow talker and frozen Vocos-24kHz.</p>
 
     <div class="fig-box">
       <img src="architecture.png" alt="Dual mid-layer latent bus architecture on frozen NVFP4 Inkling 2 Mini">
