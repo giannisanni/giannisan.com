@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I Have No Mouth, and I Must Speak // Gianni Sanrochman</title>
+<meta name="description" content="Full-duplex speech through mid-layer latent buses on a 100% frozen NVFP4 language model. Zero weight updates, zero text crossing either boundary, live on three 16 GB consumer GPUs.">
+<link rel="canonical" href="https://giannisan.com/papers/inkling-duplex/">
+<meta property="og:title" content="I Have No Mouth, and I Must Speak">
+<meta property="og:description" content="Full-duplex speech through mid-layer latent buses on a 100% frozen NVFP4 LLM. Zero weight updates, zero text across either boundary. 70% zero-text QA, 9.4% OOD WER on 3x 16 GB GPUs.">
+<meta property="og:url" content="https://giannisan.com/papers/inkling-duplex/">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://giannisan.com/papers/inkling-duplex/architecture.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="I Have No Mouth, and I Must Speak">
+<meta name="twitter:description" content="Full-duplex speech through mid-layer latent buses on a 100% frozen NVFP4 LLM. Zero weight updates, zero text across either boundary.">
+<meta name="twitter:image" content="https://giannisan.com/papers/inkling-duplex/architecture.png">
+<meta name="theme-color" content="#0F1519">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%2312181D'/%3E%3Ctext x='32' y='44' font-family='Arial Black,sans-serif' font-size='36' font-weight='900' fill='%23F4F5F1' text-anchor='middle'%3EG%3C/text%3E%3Crect x='46' y='46' width='8' height='8' fill='%232CB67D'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Archivo+Black&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #0F1519;
+    --ink: #EDEDE6;
+    --muted: #97A1A8;
+    --line: #2A333A;
+    --accent: #2CB67D;
+    --chip: #1A2127;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Archivo", system-ui, sans-serif;
+    font-size: 16.5px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  .mono {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .wrap { max-width: 900px; margin: 0 auto; padding: 36px 24px 72px; }
+  .back {
+    display: inline-block;
+    color: var(--muted);
+    text-decoration: none;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 2px;
+    margin-bottom: 28px;
+  }
+  .back:hover { color: var(--ink); border-color: var(--accent); }
+  .eyebrow { color: var(--accent); margin-bottom: 12px; }
+  h1 {
+    font-family: "Archivo Black", "Archivo", sans-serif;
+    font-size: clamp(32px, 5.5vw, 56px);
+    line-height: 1.03;
+    letter-spacing: -0.015em;
+    margin-bottom: 14px;
+  }
+  .subtitle {
+    font-size: clamp(18px, 2.3vw, 22px);
+    color: var(--muted);
+    max-width: 58ch;
+    margin-bottom: 24px;
+  }
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px 24px;
+    color: var(--muted);
+    margin-bottom: 28px;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 36px;
+  }
+  .btn {
+    font-family: "IBM Plex Mono", ui-monospace, monospace;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding: 12px 20px;
+    border: 1px solid var(--ink);
+    color: var(--ink);
+    background: var(--chip);
+    transition: background 120ms ease, color 120ms ease;
+  }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #08120e;
+    font-weight: 500;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 36px;
+  }
+  @media (max-width: 720px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+  .stat-card {
+    background: var(--chip);
+    border: 1px solid var(--line);
+    padding: 16px;
+  }
+  .stat-val {
+    font-family: "Archivo Black", sans-serif;
+    font-size: 26px;
+    color: var(--accent);
+    line-height: 1.1;
+  }
+  .stat-lbl {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+  section {
+    border-top: 1px solid var(--line);
+    padding: 28px 0;
+  }
+  h2 {
+    font-family: "Archivo Black", "Archivo", sans-serif;
+    font-size: 14px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+  p { color: var(--muted); max-width: 72ch; margin-bottom: 14px; }
+  p strong { color: var(--ink); font-weight: 600; }
+  .fig-box {
+    background: #ffffff;
+    border: 1px solid var(--line);
+    padding: 14px;
+    margin: 16px 0 8px;
+  }
+  .fig-box img { width: 100%; height: auto; display: block; }
+  .fig-cap { font-size: 13.5px; color: var(--muted); margin-bottom: 0; }
+  .audio-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    margin-top: 12px;
+  }
+  @media (max-width: 720px) { .audio-grid { grid-template-columns: 1fr; } }
+  .audio-card {
+    background: var(--chip);
+    border: 1px solid var(--line);
+    padding: 16px;
+  }
+  .audio-tag {
+    font-family: "IBM Plex Mono", monospace;
+    font-size: 11px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .audio-quote {
+    color: var(--ink);
+    font-size: 15px;
+    margin-bottom: 12px;
+  }
+  audio { width: 100%; height: 36px; }
+  .findings { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .findings li { color: var(--muted); padding-left: 16px; position: relative; max-width: 72ch; }
+  .findings li::before { content: ">"; position: absolute; left: 0; color: var(--accent); font-family: "IBM Plex Mono", monospace; }
+  .findings li strong { color: var(--ink); }
+  #statsPanel {
+    display: none;
+    background: var(--chip);
+    border: 1px solid var(--accent);
+    padding: 16px;
+    margin-bottom: 28px;
+  }
+  #statsPanel .badges { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+  footer {
+    border-top: 2px solid var(--ink);
+    padding-top: 18px;
+    margin-top: 20px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    color: var(--muted);
+  }
+  footer a { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--accent); }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <a class="back mono" href="../../">&larr; giannisan.com</a>
+  <p class="eyebrow mono">Paper // December 2026</p>
+  <h1>I Have No Mouth, and I Must Speak</h1>
+  <p class="subtitle">Full-Duplex Speech Through Mid-Layer Latent Buses on a 100% Frozen Quantized LLM</p>
+
+  <div class="meta-row mono">
+    <span>Gianni Sanrochman</span>
+    <span>11 pages, 3 figures, 8-track ablation</span>
+    <span>3x 16 GB consumer GPUs</span>
+  </div>
+
+  <div id="statsPanel">
+    <div class="mono" style="color:var(--accent);">Live Paper Read Counters (hits.sh)</div>
+    <div class="badges" id="statsBadges"></div>
+  </div>
+
+  <div class="actions">
+    <a id="readPdfBtn" class="btn btn-primary" href="../inkling-duplex.pdf">Read Paper (PDF)</a>
+    <a id="dlPdfBtn" class="btn" href="../inkling-duplex.pdf" download="inkling-duplex.pdf">Download PDF (400 KB)</a>
+    <a class="btn" href="../../#papers">All Papers</a>
+  </div>
+
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-val">0%</div>
+      <div class="stat-lbl">LLM Weights Changed</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val">70.0%</div>
+      <div class="stat-lbl">Zero-Text Spoken QA</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val">9.4%</div>
+      <div class="stat-lbl">Unseen OOD Voice WER</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val">54.5 ms</div>
+      <div class="stat-lbl">Patch TTFA (64 ms Mel)</div>
+    </div>
+  </div>
+
+  <section>
+    <h2>Abstract</h2>
+    <p>We attach modular, streaming speech input and output ports directly to the internal residual stream of a <strong>100% frozen, NVFP4-quantized language model</strong> (<code>Inkling-2-Mini-Unbound-v3.1</code>) with zero backbone weight updates and zero text crossing either sensory boundary.</p>
+    <p>A 44.9M causal local-window transducer streams Whisper and WavLM features at 6.25 Hz directly into pre-loop <strong>L0 + L5</strong> states, lifting held-out zero-text spoken QA from 8.3% (linear probes) to <strong>70.0%</strong> (1.7% shuffled control) while preserving 100% pitch, 94% room reverb, 90% burst count, and emergent laughter cues. On the output side, an eight-track ablation reading only frozen post-loop <strong>L0 + L18 + L23</strong> states cuts unseen 30-reply OOD WER from 92.1% (Procrustes into CSM-1B) down to <strong>9.4%</strong> (19/30 exact verbatim, roughly 5.5% after digit normalization) via a 157.7M timbre-locked 64 ms Log-Mel patch AR+Flow talker and frozen Vocos-24kHz.</p>
+
+    <div class="fig-box">
+      <img src="architecture.png" alt="Dual mid-layer latent bus architecture on frozen NVFP4 Inkling 2 Mini">
+    </div>
+    <p class="fig-cap">Figure 1. Dual mid-layer latent bus on 3x 16 GB consumer GPUs. GPU 0+1 run the frozen NVFP4 backbone; GPU 2 holds the L0+L5 ears, six hot-swappable voice ports, Vocos-24kHz, and an async post-turn diagnostic shadow logger in 5.62 GB VRAM.</p>
+  </section>
+
+  <section>
+    <h2>Audio Samples (Zero Text Entered the Voice Model)</h2>
+    <p>Every clip below is an unseen held-out reply synthesized strictly from frozen NVFP4 Inkling <code>L0 + L18 + L23</code> hidden states (0.00 Whisper WER verbatim). Same frozen latents, hot-swapped voices:</p>
+    <div class="audio-grid">
+      <div class="audio-card">
+        <div class="audio-tag">Phase 4b Jenny // 0.00 WER // Unseen OOD</div>
+        <div class="audio-quote">"Neil Armstrong was the first person to walk on the Moon."</div>
+        <audio controls preload="none" src="audio/jenny_armstrong.wav"></audio>
+      </div>
+      <div class="audio-card">
+        <div class="audio-tag">Phase 4b Expresso ex04 // 0.00 WER // Same Latents</div>
+        <div class="audio-quote">"Neil Armstrong was the first person to walk on the Moon."</div>
+        <audio controls preload="none" src="audio/ex04_armstrong.wav"></audio>
+      </div>
+      <div class="audio-card">
+        <div class="audio-tag">Phase 4b Jenny // 0.00 WER // Empathetic Coda</div>
+        <div class="audio-quote">"I am sorry to hear you are feeling overwhelmed today."</div>
+        <audio controls preload="none" src="audio/jenny_empathy.wav"></audio>
+      </div>
+      <div class="audio-card">
+        <div class="audio-tag">Phase 4b Jenny // 0.00 WER // Expressive Coda</div>
+        <div class="audio-quote">"Congratulations on your well-deserved promotion!"</div>
+        <audio controls preload="none" src="audio/jenny_happy.wav"></audio>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Four Negative Findings That Shaped the System</h2>
+    <ul class="findings">
+      <li><strong>Procrustes cross-model collapse (92.1% WER):</strong> Linear alignment into CSM-1B looked fine in cosine similarity (0.532) but scrambled consonants into babble.</li>
+      <li><strong>Why neural codecs sounded faintly metallic:</strong> Low-rate 7.5 Hz VAE frames fold waveform phase into near-white step differences (<code>dt_rms = 1.344</code> vs white noise 1.414), while Log-Mel is smooth and phase-free (<code>0.262</code>, 96.6% lag-1 autocorrelation).</li>
+      <li><strong>Emilia-YODAS 7 kHz bandwidth cloning:</strong> Prompting Stage 1 with podcast hosts gave relaxed rhythm but sounded like an old phone; 9-12 kHz air energy sits at <code>-7.29</code> median vs <code>-0.83</code> for studio Jenny.</li>
+      <li><strong>Leading-silence tone truncation:</strong> Placing emotion tags on leading silence slots broke causal detection on quiet styles (whisper 6.7%, sad 10.0%) because prosody had not unfolded yet.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <span class="mono">Gianni Sanrochman // Paramaribo, Suriname</span>
+    <span class="mono"><a href="mailto:gsanrochman@proton.me">gsanrochman@proton.me</a></span>
+  </footer>
+</main>
+
+<script>
+(function () {
+  var params = new URLSearchParams(location.search);
+  var isStats = params.get("stats") === "1";
+
+  if (isStats) {
+    var panel = document.getElementById("statsPanel");
+    var box = document.getElementById("statsBadges");
+    panel.style.display = "block";
+    var items = [
+      ["Page Opens", "https://hits.sh/giannisan.com/papers/inkling-duplex/"],
+      ["PDF Clicks", "https://hits.sh/giannisan.com/papers/inkling-duplex-pdf/"],
+      ["From X", "https://hits.sh/giannisan.com/papers/inkling-duplex-x/"],
+      ["From Instagram", "https://hits.sh/giannisan.com/papers/inkling-duplex-ig/"]
+    ];
+    items.forEach(function (it) {
+      var a = document.createElement("a");
+      a.href = it[1];
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.className = "btn";
+      a.style.padding = "8px 12px";
+      a.style.fontSize = "11px";
+      a.textContent = it[0] + " ->";
+      box.appendChild(a);
+    });
+    return;
+  }
+
+  function ping(slug) {
+    var img = new Image();
+    img.src = "https://hits.sh/giannisan.com/papers/" + slug + ".svg?t=" + Date.now();
+  }
+
+  ping("inkling-duplex");
+
+  var src = (params.get("src") || "").toLowerCase();
+  var ref = (document.referrer || "").toLowerCase();
+  if (src === "x" || ref.indexOf("t.co") !== -1 || ref.indexOf("x.com") !== -1 || ref.indexOf("twitter.com") !== -1) {
+    ping("inkling-duplex-x");
+  } else if (src === "ig" || src === "insta" || ref.indexOf("instagram.com") !== -1) {
+    ping("inkling-duplex-ig");
+  }
+
+  ["readPdfBtn", "dlPdfBtn"].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) {
+      el.addEventListener("click", function () { ping("inkling-duplex-pdf"); });
+    }
+  });
+})();
+</script>
+</body>
+</html>
