@@ -4,54 +4,81 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>a letter for you ❤️</title>
-<meta name="description" content="A little letter, with flowers.">
+<meta name="description" content="A little letter, with sunflowers.">
 <meta property="og:title" content="a letter for you ❤️">
-<meta property="og:description" content="A little letter, with flowers.">
+<meta property="og:description" content="A little letter, with sunflowers.">
 <meta property="og:url" content="https://giannisan.com/note/">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#d4cec4">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💌</text></svg>">
 <link rel="preload" href="AltesseStd-Regular.otf" as="font" type="font/otf" crossorigin>
 <style>
-  /* Envelope and paper ported from the letters on isabellawoeiatsoi.com */
+  /* Envelope and paper grown from the letters on isabellawoeiatsoi.com */
   @font-face { font-family: 'Altesse Std'; src: url('AltesseStd-Regular.otf') format('opentype'); font-display: swap; }
+  :root {
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+    --lift: 0 1px 1px rgba(40,10,10,.18), 0 6px 12px -2px rgba(40,10,10,.22), 0 28px 50px -18px rgba(60,20,20,.45);
+  }
   * { box-sizing: border-box; }
   html, body { margin: 0; min-height: 100%; }
-  body { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 2rem 1rem; background: #d4cec4; font-family: Georgia, 'Times New Roman', serif; color: #3d2c35; overflow-x: hidden; }
+  body { min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 2rem 1rem; font-family: Georgia, 'Times New Roman', serif; color: #3d2c35; overflow-x: hidden;
+    background: var(--grain), radial-gradient(ellipse at 50% 40%, #ddd7cd 0%, #cfc8bd 60%, #bdb5a9 100%); background-blend-mode: soft-light, normal; }
   .cursive { font-family: 'Altesse Std', 'Great Vibes', cursive; font-weight: 400; }
   .stage { display: flex; flex-direction: column; align-items: center; width: 100%; transition: opacity .4s, transform .4s; }
   .stage[hidden] { display: none; }
   .stage.enter { opacity: 0; transform: translateY(24px); }
   .tilt { perspective: 1000px; }
-  .tilt > * { transition: transform .25s ease-out; transform-style: preserve-3d; cursor: pointer; }
+  .tilt > * { transition: transform .25s ease-out; cursor: pointer; }
+  .hint { font-size: .8rem; color: #6b5e5e; margin-top: 1.6rem; letter-spacing: .03em; }
 
-  .front { width: min(520px, 90vw); height: 340px; border-radius: 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem;
-    background: linear-gradient(145deg, #8b2a2a 0%, #7b2020 50%, #5e1818 100%); box-shadow: 0 8px 40px rgba(123,32,32,.25), 0 2px 10px rgba(0,0,0,.1); }
-  .to-label { font-size: 1.2rem; color: rgba(255,255,255,.7); }
-  .to-name { font-size: 2.5rem; color: #fff; letter-spacing: .02em; }
+  /* Front: grained card stock, stamp, postmark */
+  .front { width: min(520px, 90vw); aspect-ratio: 520 / 340; border-radius: 5px; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    background: var(--grain), linear-gradient(145deg, #8e2b2b 0%, #7b2020 50%, #601919 100%); background-blend-mode: soft-light, normal;
+    box-shadow: var(--lift), inset 0 0 0 1px rgba(255,255,255,.06), inset 0 0 40px rgba(0,0,0,.28); }
+  .front::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+    background: linear-gradient(115deg, rgba(255,255,255,.1) 0%, transparent 35%, transparent 70%, rgba(0,0,0,.12) 100%); }
+  .to-label { font-size: 1.2rem; color: rgba(255,240,230,.7); }
+  .to-name { font-size: clamp(2rem, 7vw, 2.8rem); color: #fff6ee; letter-spacing: .02em; padding: 0 1.2rem .2rem; border-bottom: 1px solid rgba(255,240,230,.35); text-shadow: 0 1px 0 rgba(0,0,0,.25); }
+  .return { position: absolute; top: 14px; left: 18px; font-size: .95rem; color: rgba(255,240,230,.55); }
+  .stamp { position: absolute; top: 16px; right: 18px; width: 64px; height: 78px; padding: 5px; transform: rotate(3deg);
+    background: #f6efe0; filter: drop-shadow(0 1px 1.5px rgba(0,0,0,.35));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle at 4px 4px, transparent 2.6px, #000 3px) -4px -4px / 8px 8px; mask: linear-gradient(#000 0 0) content-box, radial-gradient(circle at 4px 4px, transparent 2.6px, #000 3px) -4px -4px / 8px 8px; }
+  .stamp div { width: 100%; height: 100%; display: grid; place-items: center; font-size: 30px; border: 1px solid #c9a24a;
+    background: linear-gradient(180deg, #f4b860 0%, #f6d79a 55%, #8fb36a 56%, #6f9650 100%); }
+  .postmark { position: absolute; top: 30px; right: 58px; width: 64px; height: 64px; border-radius: 50%; border: 2px solid rgba(20,10,10,.38); transform: rotate(-14deg);
+    display: grid; place-items: center; font: 600 8px/1.2 Georgia, serif; letter-spacing: .12em; color: rgba(20,10,10,.45); text-align: center; pointer-events: none; }
+  .postmark::after { content: ''; position: absolute; left: 52px; top: 22px; width: 60px; height: 18px; opacity: .8;
+    background: repeating-linear-gradient(180deg, rgba(20,10,10,.38) 0 2px, transparent 2px 6px); -webkit-mask: radial-gradient(60px 14px at 30px 50%, #000 40%, transparent 100%); }
 
-  .scene { width: min(520px, 90vw); }
-  .peek { width: 92%; margin: 0 auto; background: #fff; border-radius: 4px 4px 0 0; padding: 0 2rem; overflow: hidden; position: relative; z-index: 5;
-    max-height: 0; opacity: 0; box-shadow: 0 -4px 16px rgba(0,0,0,.06), 0 6px 12px rgba(0,0,0,.12); transition: all .6s ease-out; }
-  .open .peek { max-height: 260px; opacity: 1; padding-top: 28px; padding-bottom: 28px; margin-bottom: -20px; transition-delay: .3s; }
+  /* Back: SVG folds with real shadows, a flap with a liner, and a wax seal */
+  .scene { width: min(520px, 90vw); transition: padding .6s ease-out; }
+  .scene.open { padding-top: 40%; }
+  .peek { position: absolute; z-index: 2; left: 5%; width: 90%; bottom: 8%; height: 80%; padding: 28px 2rem; border-radius: 3px;
+    background: #fffdf8 url('paper-texture.jpg') center / cover; box-shadow: 0 -2px 10px rgba(0,0,0,.1), 0 2px 6px rgba(0,0,0,.2); transition: transform .8s cubic-bezier(.3,0,.2,1); }
+  .open .peek { transform: translateY(-55%); transition-delay: .55s; }
   .peek-dear { font-size: 1.4rem; margin: 0 0 .8rem; }
   .peek p:last-child { margin: 0; color: #6b5e5e; }
-  .lip { height: 18px; position: relative; z-index: 4; margin: -12px 0 -6px; border-radius: 3px 3px 0 0; background: linear-gradient(180deg, #8b2a2a, #7b2020);
-    box-shadow: 0 -5px 12px rgba(0,0,0,.2); transform-origin: bottom; transform: scaleY(0); opacity: 0; transition: all .3s; }
-  .open .lip { transform: scaleY(1); opacity: 1; transition-delay: .2s; }
-  .body { height: 340px; position: relative; border-radius: 6px; background: #6b1c1c; perspective: 800px; box-shadow: 0 8px 40px rgba(123,32,32,.25), 0 2px 10px rgba(0,0,0,.1); }
-  .fold { position: absolute; inset: 0; }
-  .fold.r { background: linear-gradient(270deg, #8b2a2a, #7b2222); clip-path: polygon(100% 0, 100% 100%, 50% 50%); }
-  .fold.b { background: linear-gradient(0deg, #5e1616, #6b1c1c); clip-path: polygon(0 100%, 100% 100%, 50% 50%); }
-  .fold.l { background: linear-gradient(90deg, #7b2020, #6b1c1c); clip-path: polygon(0 0, 0 100%, 50% 50%); }
-  .flap { position: absolute; inset: 0; z-index: 3; background: linear-gradient(180deg, #752222, #6b1c1c); clip-path: polygon(0 0, 100% 0, 50% 50%);
-    transform-origin: top; backface-visibility: hidden; transition: transform .6s cubic-bezier(.4,0,.2,1); }
-  .open .flap { transform: rotateX(-180deg); }
-  .hint { font-size: .8rem; color: #6b5e5e; margin-top: 1rem; letter-spacing: .03em; }
+  .body { aspect-ratio: 520 / 340; position: relative; border-radius: 5px; perspective: 900px; box-shadow: var(--lift); }
+  .body svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; border-radius: 5px; }
+  .body svg.folds { z-index: 3; }
+  .flap { position: absolute; left: 0; right: 0; top: 0; height: 58%; z-index: 4; transform-origin: top; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.4,0,.2,1), z-index 0s .35s; }
+  .open .flap { transform: rotateX(-180deg); z-index: 1; }
+  .face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; filter: drop-shadow(0 3px 3px rgba(0,0,0,.35)); }
+  .face div { position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, 54% 94%, 50% 100%, 46% 94%); }
+  .face.out div { background: var(--grain), linear-gradient(180deg, #7a2323 0%, #6d1e1e 100%); background-blend-mode: soft-light, normal; }
+  .face.in { transform: rotateX(180deg); filter: none; }
+  .face.in div { background: radial-gradient(circle at 50% 50%, #f2c14e 0 2px, transparent 2.5px) 0 0 / 18px 18px, radial-gradient(circle at 50% 50%, #e9dcc0 0 1.5px, transparent 2px) 9px 9px / 18px 18px, #2f4a2a; }
+  .seal { position: absolute; left: 50%; top: 100%; width: 62px; height: 62px; margin: -40px 0 0 -31px; transform: translateZ(1px); backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    border-radius: 48% 52% 50% 50% / 52% 47% 53% 48%; display: grid; place-items: center;
+    background: radial-gradient(circle at 36% 30%, #ffe9a8 0%, #e2b347 28%, #b8862a 62%, #7d5612 100%);
+    box-shadow: 0 3px 6px rgba(0,0,0,.45), inset 0 -3px 6px rgba(80,50,0,.45), inset 0 2px 3px rgba(255,255,255,.35); }
+  .seal::before { content: ''; position: absolute; inset: 9px; border-radius: 50%; box-shadow: inset 0 2px 3px rgba(90,55,0,.55), 0 1px 0 rgba(255,240,200,.55); }
+  .seal span { font-size: 24px; color: #a9781d; text-shadow: 0 1px 0 rgba(255,236,170,.8), 0 -1px 0 rgba(70,40,0,.6); }
 
-  .paper { width: min(620px, 92vw); min-height: 460px; border-radius: 6px; padding: 2.5rem 3rem; position: relative; display: flex; flex-direction: column;
-    background: #fff url('paper-texture.jpg') center / cover; box-shadow: 0 4px 24px rgba(0,0,0,.08), 0 1px 6px rgba(0,0,0,.04); }
-  .paper::before { content: ''; position: absolute; inset: 0; background: rgba(255,255,255,.55); border-radius: 6px; pointer-events: none; }
+  /* Read */
+  .paper { width: min(620px, 92vw); min-height: 460px; border-radius: 4px; padding: 2.5rem 3rem; position: relative; display: flex; flex-direction: column;
+    background: #fff url('paper-texture.jpg') center / cover; box-shadow: var(--lift); }
+  .paper::before { content: ''; position: absolute; inset: 0; background: rgba(255,253,248,.55); border-radius: inherit; pointer-events: none; }
   .paper > * { position: relative; }
   .dear { font-size: 2rem; margin: 0 0 1rem; }
   .message { font-size: 1.05rem; line-height: 1.85; flex: 1; margin: 0; }
@@ -61,32 +88,56 @@
   .from { font-size: 1.5rem; color: #6b5e5e; text-align: right; margin: 1.5rem 0 0; }
   .back { font: .8rem Georgia, serif; color: #6b5e5e; background: none; border: none; cursor: pointer; margin-top: 1rem; }
   .back:hover { color: #3d2c35; }
-  @media (max-width: 520px) { .front, .body { height: 240px; } .paper { padding: 2rem 1.6rem; } }
+  @media (max-width: 520px) { .paper { padding: 2rem 1.6rem; } .stamp { transform: rotate(3deg) scale(.8); transform-origin: top right; } .postmark { display: none; } .seal { transform: translateZ(1px) scale(.8); } }
   @media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; } }
 </style>
 </head>
 <body>
 <main>
   <section class="stage" id="s-front">
-    <div class="tilt"><div class="front" role="button" tabindex="0" aria-label="Flip the envelope"><span class="to-label cursive">To:</span><span class="to-name cursive" data-to></span></div></div>
+    <div class="tilt"><div class="front" role="button" tabindex="0" aria-label="Flip the envelope">
+      <span class="return cursive">from Gianni</span>
+      <div class="stamp" aria-hidden="true"><div>🌻</div></div>
+      <div class="postmark" aria-hidden="true">GIANNISAN<br>✦<br>2026</div>
+      <span class="to-label cursive">To:</span><span class="to-name cursive" data-to></span>
+    </div></div>
     <p class="hint">Click to flip</p>
   </section>
 
   <section class="stage" id="s-env" hidden>
     <div class="tilt"><div class="scene" role="button" tabindex="0" aria-label="Open the envelope">
-      <div class="peek"><p class="peek-dear cursive">Dear <span data-to></span>,</p><p>...</p></div>
-      <div class="lip"></div>
-      <div class="body"><div class="fold r"></div><div class="fold b"></div><div class="fold l"></div><div class="flap"></div></div>
+      <div class="body">
+        <svg viewBox="0 0 520 340" preserveAspectRatio="none" aria-hidden="true"><rect width="520" height="340" fill="#3e0f0f"/></svg>
+        <div class="peek"><p class="peek-dear cursive">Dear <span data-to></span>,</p><p>...</p></div>
+        <svg class="folds" viewBox="0 0 520 340" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="gl" x1="0" x2="1"><stop offset="0" stop-color="#7d2222"/><stop offset="1" stop-color="#6a1b1b"/></linearGradient>
+            <linearGradient id="gr" x1="1" x2="0"><stop offset="0" stop-color="#8a2828"/><stop offset="1" stop-color="#741f1f"/></linearGradient>
+            <linearGradient id="gb" y1="1" y2="0" x1="0" x2="0"><stop offset="0" stop-color="#5c1616"/><stop offset="1" stop-color="#6e1d1d"/></linearGradient>
+            <filter id="sh" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="0" stdDeviation="2.5" flood-color="#000" flood-opacity=".45"/></filter>
+            <filter id="gn"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3"/><feColorMatrix values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .12 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+          </defs>
+          <path d="M0 0 L268 178 Q272 182 268 186 L0 340 Z" fill="url(#gl)" filter="url(#sh)"/>
+          <path d="M520 0 L252 178 Q248 182 252 186 L520 340 Z" fill="url(#gr)" filter="url(#sh)"/>
+          <path d="M0 340 L250 158 Q260 151 270 158 L520 340 Z" fill="url(#gb)" filter="url(#sh)"/>
+          <path d="M0 0 L268 178 L0 340 Z M520 0 L252 178 L520 340 Z M0 340 L260 152 L520 340 Z" fill="#fff" filter="url(#gn)"/>
+        </svg>
+        <div class="flap">
+          <div class="face out"><div></div></div>
+          <div class="face in"><div></div></div>
+          <div class="seal" aria-hidden="true"><span>✿</span></div>
+        </div>
+      </div>
     </div></div>
-    <p class="hint" id="env-hint">Click to open</p>
+    <p class="hint" id="env-hint">Click to break the seal</p>
   </section>
 
   <section class="stage" id="s-read" hidden>
     <article class="paper">
       <p class="dear cursive">Dear <span data-to></span>,</p>
-      <p class="message">I know things are stressing you out, so here are some flowers to make your day a little better.</p>
-      <a class="flowers cursive" href="/flowers/">your flowers ✿</a>
-      <p class="from cursive">With love,<br>Gianni</p>
+      <p class="message">I know things are stressing you out, so here are some sunflowers to brighten your day.</p>
+      <a class="flowers cursive" href="/flowers/sunflowers/">your sunflowers 🌻</a>
+      <p class="from cursive">Take care,<br>Gianni</p>
     </article>
     <button class="back" id="back">← Back to envelope</button>
   </section>
@@ -116,7 +167,7 @@ for (const el of [document.querySelector('.front'), scene]) {
   });
   el.addEventListener('mouseleave', () => el.style.transform = '');
 }
-$('back').addEventListener('click', () => { scene.classList.remove('open'); $('env-hint').textContent = 'Click to open'; show('s-front'); });
+$('back').addEventListener('click', () => { scene.classList.remove('open'); $('env-hint').textContent = 'Click to break the seal'; show('s-front'); });
 </script>
 </body>
 </html>
