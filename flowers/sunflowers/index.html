@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>flowers · sunflowers</title>
+<meta name="description" content="Sunflowers at sunset, their seeds laid out on the golden angle, drawn in text.">
+<meta property="og:title" content="flowers · sunflowers">
+<meta property="og:description" content="Sunflowers grown in code and drawn in text.">
+<meta property="og:url" content="https://giannisan.com/flowers/sunflowers/">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23000'/%3E%3Ctext x='32' y='46' font-family='monospace' font-size='40' fill='%23f6c21c' text-anchor='middle'%3E0%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; height: 100%; background: #000; color: #8a8f88; overflow: hidden; }
+  body { font: 12px/1.4 "IBM Plex Mono", ui-monospace, monospace; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 100dvh; display: block; }
+  .ui { position: fixed; left: 16px; right: 16px; display: flex; justify-content: space-between; gap: 16px; pointer-events: none; }
+  .top { top: 14px; } .bottom { bottom: 14px; }
+  a { color: inherit; text-decoration: none; pointer-events: auto; }
+  a:hover, a:focus-visible, a[aria-current] { color: #f4f5f1; }
+  #hint { transition: opacity 1.2s; }
+</style>
+</head>
+<body>
+<canvas id="c" role="img" aria-label="Sunflowers growing in front of a setting sun, drawn in ASCII characters"></canvas>
+<div class="ui top"><span><a href="../">lilies</a> · <a href="../roses/">roses</a> · <a href="../sakura/">sakura</a> · <a href="./" aria-current="page">sunflowers</a></span><a href="/">giannisan.com</a></div>
+<div class="ui bottom"><span id="hint">tap for a new field</span><span id="seed"></span></div>
+<script src="../ascii.js"></script>
+<script>
+// Sunflowers painted to an offscreen canvas, then turned into text by ascii.js.
+const off = document.createElement('canvas'), o = off.getContext('2d');
+const SS = 2;
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const params = new URLSearchParams(location.search);
+const frozen = params.has('t') ? +params.get('t') : null; // ?t=10 renders one fixed moment
+const ascii = Ascii(document.getElementById('c'), { fontPx: (W, H) => Math.max(3.6, Math.min(5.5, W / 330)), ramp: " .,:;i1tfLCG08@", lineHeight: 1.15 });
+
+const GOLD = 2.39996; // golden angle: the seed spiral
+let grid, field, t0, seed, ww, wh;
+
+function rng(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const ease = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 - Math.pow(1 - x, 3);
+const rgb = (c, a = 1) => `rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
+
+function resize() {
+  grid = ascii.resize();
+  off.width = grid.cols * SS; off.height = grid.rows * SS;
+  build();
+}
+
+// World units = one cell width; y is stretched by cw/ch at paint time so shapes keep their proportions.
+function build() {
+  const r = rng(seed);
+  ww = grid.cols; wh = grid.rows * grid.ch / grid.cw;
+  const S = Math.min(ww * 0.9, wh * 0.85), horizon = wh * 0.72, n = 5 + (r() * 3 | 0), flowers = [];
+  for (let i = 0; i < n; i++) { // back row first so the front ones overlap
+    const z = i / (n - 1), x = ww * (0.08 + 0.84 * ((i * 0.618 + r() * 0.2) % 1));
+    const R = S * (0.05 + 0.05 * z) * (0.85 + r() * 0.3), base = horizon + (wh - horizon) * (0.25 + 0.75 * z) + R;
+    const top = base - S * (0.3 + 0.35 * z) * (0.8 + r() * 0.35);
+    flowers.push({ x, base, top, R, lean: (r() - 0.5) * S * 0.06, tilt: (r() - 0.5) * 0.5, squash: 0.75 + r() * 0.25, ph: r() * 6.28, d: z * 1.2 + r() * 0.6,
+      petals: 18 + (r() * 8 | 0), hue: [250, 170 + r() * 50, 10 + r() * 30],
+      leaves: Array.from({ length: 2 + (r() * 2 | 0) }, (_, k) => ({ u: 0.25 + k * 0.22 + r() * 0.08, side: k % 2 ? 1 : -1, len: R * (1.2 + r() * 0.6) })) });
+  }
+  field = { S, horizon, flowers, sun: [ww * (0.25 + r() * 0.5), horizon, S * 0.16] };
+  t0 = performance.now();
+  document.getElementById('seed').textContent = '#' + seed;
+}
+
+function paint(t) {
+  const { S, horizon, flowers, sun } = field, { cw, ch } = grid;
+  o.setTransform(1, 0, 0, 1, 0, 0);
+  o.fillStyle = '#000'; o.fillRect(0, 0, off.width, off.height);
+  o.setTransform(SS, 0, 0, SS * cw / ch, 0, 0);
+  o.lineCap = 'round';
+
+  const sky = o.createLinearGradient(0, 0, 0, horizon); // night up top, warm at the horizon
+  sky.addColorStop(0, '#000'); sky.addColorStop(0.45, 'rgb(40,14,52)'); sky.addColorStop(0.8, 'rgb(150,40,50)'); sky.addColorStop(1, 'rgb(250,120,40)');
+  o.fillStyle = sky; o.fillRect(0, 0, ww, horizon);
+  const [sx, sy, sr] = sun, rise = still ? 0 : Math.sin(t * 0.05) * sr * 0.1;
+  const sg = o.createRadialGradient(sx, sy + rise, 0, sx, sy + rise, sr);
+  sg.addColorStop(0, 'rgb(255,240,190)'); sg.addColorStop(1, 'rgb(255,150,50)');
+  o.fillStyle = sg; o.beginPath(); o.arc(sx, sy + rise, sr, Math.PI, 0); o.fill();
+  o.fillStyle = 'rgb(18,28,10)'; o.fillRect(0, horizon, ww, wh - horizon); // the field
+  o.fillStyle = 'rgb(40,56,20)'; o.fillRect(0, horizon, ww, S * 0.006);
+
+  for (const f of flowers) {
+    const g = ease((t - f.d) / 2.4), sway = still ? 0 : Math.sin(t * 0.6 + f.ph) * S * 0.006;
+    if (!g) continue;
+    const hx = f.x + (f.lean + sway) * g, hy = f.base + (f.top - f.base) * g, kx = f.x + f.lean * 0.2, ky = (f.base + hy) / 2;
+    const at = u => { const v = 1 - u; return [v * v * f.x + 2 * v * u * kx + u * u * hx, v * v * f.base + 2 * v * u * ky + u * u * hy]; };
+    o.strokeStyle = 'rgb(70,120,40)'; o.lineWidth = f.R * 0.14;
+    o.beginPath(); o.moveTo(f.x, f.base); o.quadraticCurveTo(kx, ky, hx, hy); o.stroke();
+
+    for (const l of f.leaves) { // heart-shaped leaves on short stalks
+      const lk = ease((t - f.d - l.u * 2) / 1.5); if (!lk) continue;
+      const [x, y] = at(l.u), L = l.len * lk, a = -Math.PI / 2 + l.side * 1.1 + (still ? 0 : Math.sin(t * 0.9 + f.ph + l.u * 5) * 0.06);
+      o.save(); o.translate(x, y); o.rotate(a);
+      const gr = o.createLinearGradient(0, 0, L, 0);
+      gr.addColorStop(0, 'rgb(40,80,24)'); gr.addColorStop(1, 'rgb(110,170,60)');
+      o.fillStyle = gr; o.beginPath(); o.moveTo(0, 0);
+      o.bezierCurveTo(L * 0.3, -L * 0.45, L * 0.85, -L * 0.3, L, 0); o.bezierCurveTo(L * 0.85, L * 0.3, L * 0.3, L * 0.45, 0, 0); o.fill();
+      o.strokeStyle = 'rgba(20,40,10,0.7)'; o.lineWidth = L * 0.03; o.beginPath(); o.moveTo(0, 0); o.lineTo(L * 0.9, 0); o.stroke();
+      o.restore();
+    }
+
+    const bloom = ease((t - f.d - 1.8) / 2.6); if (!bloom) continue;
+    const R = f.R * (0.4 + 0.6 * bloom);
+    o.save(); o.translate(hx, hy); o.rotate(f.tilt + sway * 0.02); o.scale(1, f.squash);
+    for (const [ring, len, k] of [[0, 1.0, 0.55], [0.5, 0.88, 1]]) { // two rings of rays, the back one darker
+      for (let p = 0; p < f.petals; p++) {
+        const a = (p + ring) / f.petals * 6.283, L = R * (0.55 + 0.7 * bloom) * len * (0.9 + 0.2 * Math.sin(p * 7.3));
+        o.save(); o.rotate(a);
+        const gr = o.createLinearGradient(R * 0.4, 0, R * 0.45 + L, 0);
+        gr.addColorStop(0, rgb(f.hue.map(v => v * 0.6 * k))); gr.addColorStop(0.4, rgb(f.hue.map(v => v * k))); gr.addColorStop(1, rgb([255, 236, 140].map(v => v * k)));
+        o.fillStyle = gr; o.beginPath(); o.moveTo(R * 0.4, -R * 0.08);
+        o.quadraticCurveTo(R * 0.45 + L * 0.5, -R * 0.13, R * 0.45 + L, 0); o.quadraticCurveTo(R * 0.45 + L * 0.5, R * 0.13, R * 0.4, R * 0.08); o.fill();
+        o.restore();
+      }
+    }
+    const disc = o.createRadialGradient(-R * 0.1, -R * 0.1, 0, 0, 0, R * 0.5);
+    disc.addColorStop(0, 'rgb(90,50,14)'); disc.addColorStop(1, 'rgb(40,20,6)');
+    o.fillStyle = disc; o.beginPath(); o.arc(0, 0, R * 0.5, 0, 6.29); o.fill();
+    const seeds = Math.floor(220 * ease((t - f.d - 2.4) / 3)); // the spiral fills in from the centre
+    for (let s = 0; s < seeds; s++) {
+      const rad = R * 0.48 * Math.sqrt(s / 220), a = s * GOLD, k = 1 - s / 300;
+      o.fillStyle = rgb([200 * k + 40, 120 * k + 20, 30]); o.beginPath(); o.arc(Math.cos(a) * rad, Math.sin(a) * rad, R * 0.022, 0, 6.29); o.fill();
+    }
+    o.restore();
+  }
+}
+
+function frame(now) {
+  const t = frozen ?? (still ? 99 : (now - t0) / 1000);
+  paint(t);
+  ascii.draw(off);
+  if (!still && frozen === null) requestAnimationFrame(frame);
+}
+
+function regrow() {
+  seed = (Math.random() * 1e6) | 0;
+  build();
+  document.getElementById('hint').style.opacity = 0;
+  if (still || frozen !== null) frame(performance.now());
+}
+
+seed = params.has('seed') ? +params.get('seed') | 0 : (Math.random() * 1e6) | 0;
+addEventListener('resize', () => { resize(); if (still || frozen !== null) frame(performance.now()); });
+addEventListener('click', e => { if (!e.target.closest('a')) regrow(); });
+addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') regrow(); });
+document.fonts.load('500 10px "IBM Plex Mono"').catch(() => {}).then(() => { resize(); requestAnimationFrame(frame); });
+</script>
+</body>
+</html>
