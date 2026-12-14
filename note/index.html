@@ -67,6 +67,7 @@
   .face div { position: absolute; inset: 0; clip-path: polygon(0 0, 100% 0, 54% 94%, 50% 100%, 46% 94%); }
   .face.out div { background: var(--grain), linear-gradient(180deg, #7a2323 0%, #6d1e1e 100%); background-blend-mode: soft-light, normal; }
   .face.in { transform: rotateX(180deg); filter: none; }
+  .face.in div { clip-path: polygon(0 100%, 100% 100%, 54% 6%, 50% 0, 46% 6%); } /* this face is flipped twice (its own 180 + the flap's), so its tip is drawn at the top */
   .face.in div { background: radial-gradient(circle at 50% 50%, #f2c14e 0 2px, transparent 2.5px) 0 0 / 18px 18px, radial-gradient(circle at 50% 50%, #e9dcc0 0 1.5px, transparent 2px) 9px 9px / 18px 18px, #2f4a2a; }
   .seal { position: absolute; left: 50%; top: 100%; width: 62px; height: 62px; margin: -40px 0 0 -31px; transform: translateZ(1px); backface-visibility: hidden; -webkit-backface-visibility: hidden;
     border-radius: 48% 52% 50% 50% / 52% 47% 53% 48%; display: grid; place-items: center;
